@@ -14,8 +14,12 @@ namespace APP\plugins\generic\docxConverter;
 
 use APP\core\Application;
 use APP\facades\Repo;
+use APP\notification\NotificationManager;
+use APP\plugins\generic\docxConverter\classes\form\DocxConverterSettingsForm;
 use PKP\controllers\grid\GridRow;
+use PKP\core\JSONMessage;
 use PKP\linkAction\LinkAction;
+use PKP\linkAction\request\AjaxModal;
 use PKP\linkAction\request\PostAndRedirectAction;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
@@ -63,6 +67,52 @@ class DocxToJatsPlugin extends GenericPlugin
     {
         return $request->getBaseUrl() . '/' . $this->getPluginPath();
     }
+
+    /**
+     * @copydoc Plugin::getActions()
+     */
+    public function getActions($request, $actionArgs): array
+    {
+        $actions = parent::getActions($request, $actionArgs);
+        if (!$this->getEnabled()) {
+            return $actions;
+        }
+
+        $router = $request->getRouter();
+        $url = $router->url($request, null, null, 'manage', null, ['verb' => 'settings', 'plugin' => $this->getName(), 'category' => 'generic']);
+        array_unshift($actions, new LinkAction('settings', new AjaxModal($url, $this->getDisplayName()), __('manager.plugins.settings')));
+        return $actions;
+    }
+
+    /**
+     * @copydoc Plugin::manage()
+     */
+    public function manage($args, $request): JSONMessage
+    {
+        if ($request->getUserVar('verb') !== 'settings') {
+            return parent::manage($args, $request);
+        }
+
+        $context = $request->getContext();
+        $contextId = $context ? $context->getId() : 0;
+        $form = new DocxConverterSettingsForm($this, $contextId);
+
+        if (!$request->getUserVar('save')) {
+            $form->initData();
+            return new JSONMessage(true, $form->fetch($request));
+        }
+
+        $form->readInputData();
+        if (!$form->validate()) {
+            return new JSONMessage(true, $form->fetch($request));
+        }
+
+        $form->execute();
+        $notificationManager = new NotificationManager();
+        $notificationManager->createTrivialNotification($request->getUser()?->getId() ?? 0);
+        return new JSONMessage(true);
+    }
+
 
     /**
      * Handles the callback for loading specific page and operation route handlers.

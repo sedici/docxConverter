@@ -23,6 +23,7 @@ use DAORegistry;
 use docx2jats\DOCXArchive;
 use PKP\core\JSONMessage;
 use PKP\file\PrivateFileManager;
+use PKP\plugins\PluginRegistry;
 use PKP\security\authorization\WorkflowStageAccessPolicy;
 use PKP\security\Role;
 use PKP\submissionFile\SubmissionFile;
@@ -63,11 +64,16 @@ class DOCXConverterHandler extends Handler
         $fileManager = new PrivateFileManager();
         $filePath = $fileManager->getBasePath() . '/' . $submissionFile->getData('path');
 
-        $docxArchive = new DOCXArchive($filePath);
-        $jatsXML = new DOCXConverterDocument($docxArchive);
-
         $submissionId = $submissionFile->getData('submissionId');
         $submission = Repo::submission()->get($submissionId);
+        $contextId = (int)($submission ? $submission->getData('contextId') : ($request->getContext() ? $request->getContext()->getId() : 0));
+
+        $plugin = PluginRegistry::getPlugin('generic', 'docxtojatsplugin');
+        $citationStyle = $plugin ? ($plugin->getSetting($contextId, 'citationStyle') ?: 'apa') : 'apa';
+
+        $docxArchive = new DOCXArchive($filePath);
+        $jatsXML = new DOCXConverterDocument($docxArchive, $citationStyle);
+
         $jatsXML->setDocumentMeta($request, $submission);
         $tmpfname = tempnam(sys_get_temp_dir(), 'docxConverter');
         file_put_contents($tmpfname, $jatsXML->saveXML());

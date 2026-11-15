@@ -22,3 +22,16 @@ msgstr "Convertir a JATS XML"
 
 msgid "grid.action.parse"
 msgstr "Convertir este archivo a JATS XML"
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Estilo de citación para referencias bibliográficas"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Seleccione el estilo de citación utilizado en los artículos para la extracción y etiquetado de referencias bibliográficas a formato JATS XML."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (7ma edición)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"
+

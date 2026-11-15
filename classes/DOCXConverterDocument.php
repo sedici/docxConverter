@@ -24,9 +24,9 @@ class DOCXConverterDocument extends Document
 {
     protected DOMXPath $xpath;
 
-    public function __construct(DOCXArchive $docxArchive)
+    public function __construct(DOCXArchive $docxArchive, string $citationStyle = 'apa')
     {
-        parent::__construct($docxArchive);
+        parent::__construct($docxArchive, $citationStyle);
         $this->xpath = new DOMXPath($this);
 
         $this->removeTableParagraphs();
