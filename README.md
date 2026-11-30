@@ -34,7 +34,18 @@ In OJS 3.5 the action is in the `⋯` (more actions) menu of each DOCX file, in 
 
 Only journal managers, section editors and assistants assigned to the stage can run the conversion.
 
-Choosing `Convert to JATS XML` runs the conversion. If it succeeds, a notification is shown and the new XML file appears in the same list as the original DOCX, as a regular submission file (the images of the document are added as dependent files of the XML). The XML is **not** added as the publication's JATS XML. If the conversion fails, an error notification is shown: it may mean that an error occurred or that the plugin doesn't support the DOCX file with the specific inner structure. For debugging purposes, when opening a new issue, please specify the PHP error associated with the issue.
+The menu offers one action per submission language of the journal, e.g. `Convert to JATS (Español)` and `Convert to JATS (English)`; the language of the DOCX file is listed first. The result is saved as the **JATS XML of the publication** (the JATS tab of the publication in OJS 3.5), in the latest version of the publication:
+
+* **Main language** (the language of the publication): if the publication has no JATS file yet, the converted XML becomes its JATS file. If it already has one, only `/article/body` and `/article/back` (body and references) are replaced; `front` and the translations are kept.
+* **Other language**: the conversion is saved as a translation, `<sub-article article-type="translation" xml:lang="xx">`, after the `back` of the main article (ids `s1`, `s2`...). The main article must be converted first. A new translation gets a minimal `front-stub` with the title of the publication in that language, if there is one; an existing translation keeps its `front-stub` and only its `body` and `back` are replaced. References of the translation that match a reference of the main article (same DOI or same normalized text) are cited from the main reference list; only references without an equivalent stay in the `back` of the sub-article.
+* Ids are kept unique in the whole file: an id of the converted part that already exists gets the same prefix and the next free number (`fig1` → `fig4`) and its citations are rewritten.
+* If the part (main article or that translation) already exists, the plugin asks for confirmation before replacing it. The JATS file is never deleted and created again: a new revision of the same file is uploaded, so the previous version stays in its revision history.
+* Images are added as dependent files of the JATS file. Images of a translation are prefixed with the language (`en-image1.png`). Images that no `<graphic>` uses any more are removed; other dependent files are kept.
+* Published or scheduled versions cannot be changed: create a new version of the publication first.
+
+The plugin does not fill in the article metadata of an existing JATS file: that is left to the JATS metadata plugin (enricher), which updates `front` and the `front-stub` of the translations whenever the JATS file is created or replaced.
+
+If the conversion fails, an error notification is shown: it may mean that an error occurred or that the plugin doesn't support the DOCX file with the specific inner structure. For debugging purposes, when opening a new issue, please specify the PHP error associated with the issue.
 
 ![Screenshot from the copyediting stage when plugin is activated (OJS 3.4 and earlier)](https://github.com/Vitaliy-1/docxConverter/blob/main/images/docx_grid.png?raw=true)
 
@@ -115,7 +126,7 @@ When working with Google Docs it should be kept in mind that it doesn't support 
 * _Tables and figures._ Tables and figures can be attached using `insert` button on the left-top side of the toolbar. Cells merging is supported. Unfortunately, caption are not supported by the Google Docs. How to create a table: https://www.youtube.com/watch?v=5HkarJaViQU; how to insert an image: https://www.youtube.com/watch?v=5Eh5WmTJ6qo
 * _Lists._ Lists can be inserted using the items on a toolbar that are positioned to the right from formatted text options. Nested lists are supported, to change the level of the list item press `tab` (level down) or `shift + tab` (level up) keyboard buttons while the cursor is on the needed list item. How to manage lists: https://www.youtube.com/watch?v=g2UhdpozSdQ
 * _Export as DOCX._ `File -> Download as -> Microsoft Word (.docx)`
-* _Upload to OJS._ Upload the produced file to the Copyediting or Production stage; `Convert to JATS XML` will appear in the `⋯` menu of the file.
+* _Upload to OJS._ Upload the produced file to the Copyediting or Production stage; the `Convert to JATS (language)` actions will appear in the `⋯` menu of the file.
 ### LibreOffice Writer & Microsoft Word
 The interface of the document editing window of LibreOffice Writer and MS Word are similar to described above. Styles that are applied to the paragraphs also can be found on the toolbar, as well as options for the text formatting, inserting lists and images. Bibliography style by default isn't available in the correspondent dropdown menu, instead it's listed in the advanced styles settings. If own style is created, the plugin will treat it as a style from which it was inherited.
 
