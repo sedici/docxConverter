@@ -133,7 +133,8 @@ class DocxToJatsPlugin extends GenericPlugin
         );
         $templateMgr->addJavaScript(
             'docxConverterFileManager',
-            $this->getPluginUrl($request) . '/js/fileManagerAction.js',
+            // Version from the file date: browsers get the new script as soon as it changes
+            $this->getPluginUrl($request) . '/js/fileManagerAction.js?v=' . @filemtime(__DIR__ . '/js/fileManagerAction.js'),
             // After js/build.js (STYLE_SEQUENCE_LATE), which defines pkp.registry
             ['contexts' => ['backend'], 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]
         );
