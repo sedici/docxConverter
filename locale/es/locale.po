@@ -24,10 +24,31 @@ msgid "grid.action.parse"
 msgstr "Convertir este archivo a JATS XML"
 
 msgid "plugins.generic.docxToJats.notification.success"
-msgstr "El archivo se convirtió a JATS XML."
+msgstr "Conversión guardada ({$language}). El resultado está en la pestaña JATS de la publicación."
 
 msgid "plugins.generic.docxToJats.notification.error"
 msgstr "No se pudo convertir el archivo a JATS XML."
 
 msgid "plugins.generic.docxToJats.error.invalidFile"
 msgstr "El archivo seleccionado no es un DOCX de este envío."
+
+msgid "plugins.generic.docxToJats.button.parseDocxLang"
+msgstr "Convertir a JATS ({$language})"
+
+msgid "plugins.generic.docxToJats.confirm.replaceMain"
+msgstr "La publicación ya tiene un JATS. Se reemplazarán el cuerpo y las referencias del artículo principal ({$language}); los metadatos y las traducciones se conservan. La versión anterior queda en el historial de revisiones del archivo JATS. ¿Continuar?"
+
+msgid "plugins.generic.docxToJats.confirm.replaceTranslation"
+msgstr "El JATS de la publicación ya tiene la traducción en {$language}. Se reemplazará esa traducción; el artículo principal y las demás traducciones se conservan. La versión anterior queda en el historial de revisiones del archivo JATS. ¿Continuar?"
+
+msgid "plugins.generic.docxToJats.error.publicationLocked"
+msgstr "La versión de la publicación está publicada o programada y no se puede modificar su JATS. Cree una versión nueva de la publicación para convertir el archivo."
+
+msgid "plugins.generic.docxToJats.error.invalidLanguage"
+msgstr "El idioma elegido no corresponde a la publicación ni a la revista."
+
+msgid "plugins.generic.docxToJats.error.mainJatsRequired"
+msgstr "La publicación todavía no tiene JATS. Primero convierta el documento en el idioma principal ({$language}) y después las traducciones."
+
+msgid "plugins.generic.docxToJats.error.invalidJats"
+msgstr "No se pudo leer el JATS actual de la publicación (no es un XML <article> válido). Corríjalo o elimínelo desde la pestaña JATS antes de convertir."

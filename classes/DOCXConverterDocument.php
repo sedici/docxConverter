@@ -14,6 +14,7 @@ namespace APP\plugins\generic\docxConverter\classes;
 
 use APP\author\Author;
 use APP\core\Request;
+use APP\publication\Publication;
 use APP\submission\Submission;
 use DateTime;
 use docx2jats\DOCXArchive;
@@ -34,10 +35,14 @@ class DOCXConverterDocument extends Document
     }
 
     /**
-     * Sets the metadata of the document based on the provided submission and request.
+     * Sets the metadata of the document from the given publication of the submission.
+     *
+     * @param ?string $locale locale of the title, the publication's locale by default
      */
-    public function setDocumentMeta(Request $request, Submission $submission): void
+    public function setDocumentMeta(Request $request, Submission $submission, Publication $publication, ?string $locale = null): void
     {
+        $locale = $locale ?: ($publication->getData('locale') ?: $submission->getData('locale'));
+
         // Delete all nodes if exist
         while($this->front->hasChildNodes()) {
             $this->front->removeChild($this->front->firstChild);
@@ -50,12 +55,10 @@ class DOCXConverterDocument extends Document
         $titleGroup = $this->createElement("title-group");
         $articleMeta->appendChild($titleGroup);
 
-        $publication = $submission->getCurrentPublication();
-
-        $articleTitle = $this->createElement("article-title", htmlspecialchars($publication->getLocalizedTitle()));
+        $articleTitle = $this->createElement("article-title", htmlspecialchars($publication->getLocalizedTitle($locale)));
         $titleGroup->appendChild($articleTitle);
 
-        $localizedSubtitle = $publication->getLocalizedData('subtitle');
+        $localizedSubtitle = $publication->getLocalizedSubTitle($locale);
         if ($localizedSubtitle) {
             $subtitle = $this->createElement("subtitle", htmlspecialchars($localizedSubtitle));
             $titleGroup->appendChild($subtitle);
