@@ -16,6 +16,7 @@ use APP\core\Request;
 use APP\facades\Repo;
 use APP\handler\Handler;
 use APP\plugins\generic\docxConverter\classes\DOCXConverterDocument;
+use APP\plugins\generic\docxConverter\classes\DocxLanguageDetector;
 use APP\plugins\generic\docxConverter\classes\PublicationJatsWriter;
 use APP\publication\Publication;
 use APP\submission\Submission;
@@ -42,7 +43,7 @@ class DOCXConverterHandler extends Handler
         parent::__construct();
         $this->addRoleAssignment(
             [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_ASSISTANT],
-            ['parse']
+            ['parse', 'detectLanguages']
         );
     }
 
@@ -53,6 +54,35 @@ class DOCXConverterHandler extends Handler
     {
         $this->addPolicy(new WorkflowStageAccessPolicy($request, $args, $roleAssignments, 'submissionId', (int)$request->getUserVar('stageId')));
         return parent::authorize($request, $args, $roleAssignments);
+    }
+
+    /**
+     * Language of the text of DOCX files of the submission, to offer only the conversion in that language.
+     *
+     * Request: submissionId, stageId and submissionFileIds (comma separated). Response: {fileId: lang},
+     * where lang is a two-letter code among the submission languages of the journal, or null when the
+     * language could not be told (the conversion is then offered in every language).
+     */
+    public function detectLanguages(array $args, Request $request): JSONMessage
+    {
+        $submissionId = (int)$request->getUserVar('submissionId');
+        $fileIds = array_slice(array_unique(array_filter(array_map(
+            'intval',
+            explode(',', (string)$request->getUserVar('submissionFileIds'))
+        ))), 0, 50);
+
+        $languages = array_column(DocxToJatsPlugin::getConversionLanguages($request->getContext()), 'lang');
+        $basePath = (new PrivateFileManager())->getBasePath();
+        $result = [];
+        foreach ($fileIds as $fileId) {
+            $submissionFile = Repo::submissionFile()->get($fileId, $submissionId);
+            if (!$submissionFile || !in_array($submissionFile->getData('mimetype'), DocxToJatsPlugin::getSupportedMimetypes())) {
+                continue;
+            }
+            $result[$fileId] = DocxLanguageDetector::detect($basePath . '/' . $submissionFile->getData('path'), $languages)['lang'];
+        }
+        // Keyed by file id (never 0): encoded as a JSON object
+        return new JSONMessage(true, $result);
     }
 
     /**

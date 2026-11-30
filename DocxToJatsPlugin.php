@@ -86,7 +86,7 @@ class DocxToJatsPlugin extends GenericPlugin
         $page = $args[0];
         $op = $args[1];
 
-        if ($page === 'docxParser' && $op === 'parse') {
+        if ($page === 'docxParser' && in_array($op, ['parse', 'detectLanguages'], true)) {
             $args[3] = new DOCXConverterHandler($this);
             return true;
         }
@@ -115,6 +115,7 @@ class DocxToJatsPlugin extends GenericPlugin
         $dispatcher = $request->getDispatcher();
         $config = [
             'parseUrl' => $dispatcher->url($request, Application::ROUTE_PAGE, null, 'docxParser', 'parse'),
+            'detectUrl' => $dispatcher->url($request, Application::ROUTE_PAGE, null, 'docxParser', 'detectLanguages'),
             'mimetypes' => static::getSupportedMimetypes(),
             'namespaces' => self::FILE_MANAGER_NAMESPACES,
             'languages' => static::getConversionLanguages($context),

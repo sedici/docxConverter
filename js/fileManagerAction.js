@@ -14,6 +14,10 @@
  *
  * The result is saved in the JATS of the publication: the main article for the
  * publication's language, a translation sub-article for any other language.
+ *
+ * The language of each DOCX is detected from its text (docxParser/detectLanguages) and only the
+ * conversion in that language is offered; every language is offered while the detection is pending
+ * or when the language can not be told.
  */
 (function () {
 	var cfg = window.pkpDocxConverter;
@@ -34,10 +38,6 @@
 		return !!file && cfg.mimetypes.indexOf(String(file.mimetype || '').toLowerCase()) !== -1;
 	}
 
-	function localeToLang(locale) {
-		return String(locale || '').replace('-', '_').split('_')[0].toLowerCase();
-	}
-
 	function languageName(lang) {
 		for (var i = 0; i < languages.length; i++) {
 			if (languages[i].lang === lang) {
@@ -47,12 +47,51 @@
 		return lang;
 	}
 
-	// Languages with the language of the file first
-	function orderedLanguages(file) {
-		var fileLang = localeToLang(file && file.locale);
-		return languages.slice().sort(function (a, b) {
-			return (b.lang === fileLang) - (a.lang === fileLang);
+	// Language detected from the text of each DOCX ({submissionFileId: lang|null}). Reactive, so the
+	// action menus are updated when the detection arrives.
+	var vue = pkp.modules && pkp.modules.vue;
+	var detected = vue && vue.reactive ? vue.reactive({}) : {};
+	var requested = {};
+
+	function detectLanguages(files, submissionId, stageId) {
+		if (!cfg.detectUrl || languages.length < 2) {
+			return;
+		}
+		var ids = files
+			.filter(function (file) { return isConvertible(file) && !requested[file.id]; })
+			.map(function (file) { return file.id; });
+		if (!ids.length) {
+			return;
+		}
+		ids.forEach(function (id) { requested[id] = true; });
+		var params = new URLSearchParams({
+			submissionId: submissionId,
+			stageId: stageId,
+			submissionFileIds: ids.join(',')
 		});
+		fetch(cfg.detectUrl + (cfg.detectUrl.indexOf('?') === -1 ? '?' : '&') + params.toString(), {
+			credentials: 'same-origin',
+			headers: {'X-Requested-With': 'XMLHttpRequest'}
+		})
+			.then(function (response) { return response.ok ? response.json() : null; })
+			.then(function (data) {
+				var result = (data && data.status && data.content) || {};
+				ids.forEach(function (id) {
+					detected[id] = Object.prototype.hasOwnProperty.call(result, id) ? result[id] : null;
+				});
+			})
+			.catch(function () {
+				// Without detection the conversion is offered in every language
+				ids.forEach(function (id) { detected[id] = null; });
+			});
+	}
+
+	// Languages offered for a file: only the detected one; every language while the detection is
+	// pending or when it could not tell the language (short or bilingual text, unknown language)
+	function offeredLanguages(file) {
+		var lang = detected[file.id];
+		var match = languages.filter(function (language) { return language.lang === lang; });
+		return match.length ? match : languages;
 	}
 
 	function post(file, stageId, lang, confirmReplace) {
@@ -114,7 +153,7 @@
 			if (!isConvertible(file)) {
 				return actions;
 			}
-			return actions.concat(orderedLanguages(file).map(function (language) {
+			return actions.concat(offeredLanguages(file).map(function (language) {
 				return {
 					label: cfg.i18n.action.replace('{language}', language.name),
 					name: ACTION_PREFIX + language.lang,
@@ -126,6 +165,20 @@
 		// 2. Run the conversion for the language of the action
 		pkp.registry.storeExtend(storeId, function (context) {
 			var store = context.store;
+
+			// Detect the language of the DOCX files of the list (again when files are added)
+			if (vue && vue.watch) {
+				vue.watch(
+					function () { return store.files; },
+					function (files) {
+						if (Array.isArray(files) && files.length) {
+							detectLanguages(files, files[0].submissionId, stageId);
+						}
+					},
+					{immediate: true}
+				);
+			}
+
 			languages.forEach(function (language) {
 				store[ACTION_PREFIX + language.lang] = function (actionArgs) {
 					var file = actionArgs && actionArgs.file;
