@@ -14,6 +14,7 @@ namespace APP\plugins\generic\docxConverter;
 
 use APP\core\Application;
 use APP\template\TemplateManager;
+use PKP\context\Context;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
 use PKP\security\Role;
@@ -93,7 +94,7 @@ class DocxToJatsPlugin extends GenericPlugin
     }
 
     /**
-     * Add the "Convert to JATS XML" action to the workflow file managers.
+     * Add the "Convert to JATS (language)" actions to the workflow file managers.
      *
      * In OJS 3.5 the workflow files are listed by the Vue FileManager component
      * (the old grids are no longer rendered), so the action is added in JS by
@@ -116,9 +117,10 @@ class DocxToJatsPlugin extends GenericPlugin
             'parseUrl' => $dispatcher->url($request, Application::ROUTE_PAGE, null, 'docxParser', 'parse'),
             'mimetypes' => static::getSupportedMimetypes(),
             'namespaces' => self::FILE_MANAGER_NAMESPACES,
+            'languages' => static::getConversionLanguages($context),
             'i18n' => [
-                'action' => __('plugins.generic.docxToJats.button.parseDocx'),
-                'success' => __('plugins.generic.docxToJats.notification.success'),
+                'action' => __('plugins.generic.docxToJats.button.parseDocxLang', ['language' => '{language}']),
+                'success' => __('plugins.generic.docxToJats.notification.success', ['language' => '{language}']),
                 'error' => __('plugins.generic.docxToJats.notification.error'),
             ],
         ];
@@ -136,6 +138,22 @@ class DocxToJatsPlugin extends GenericPlugin
         );
 
         return false;
+    }
+
+    /**
+     * Languages offered for the conversion: one per two-letter language of the
+     * submission locales of the context, as [{lang, locale, name}].
+     */
+    public static function getConversionLanguages(Context $context): array
+    {
+        $languages = [];
+        foreach ($context->getSupportedSubmissionLocaleNames() as $locale => $name) {
+            $lang = strtolower(explode('_', str_replace('-', '_', (string) $locale))[0]);
+            if ($lang !== '' && !isset($languages[$lang])) {
+                $languages[$lang] = ['lang' => $lang, 'locale' => $locale, 'name' => $name];
+            }
+        }
+        return array_values($languages);
     }
 
     /**
