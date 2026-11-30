@@ -287,16 +287,18 @@ class PublicationJatsWriter
      * Give an @id to every <xref> that has none (docx2jats creates them without it).
      *
      * JATSParser's citation table and the custom citations of the HTML are keyed by the
-     * xref @id: without it every citation shares the empty key. Existing ids are kept, so
-     * the ids stay stable when a part is converted again.
+     * xref @id: without it every citation shares the empty key. The ids are random, not
+     * sequential: after converting a part again its citations get new ids, so a citation table
+     * saved for the old ones can never be applied to different citations. Existing ids are kept.
      */
     protected function ensureXrefIds(): void
     {
         $used = $this->collectIds();
-        $next = [];
         foreach ($this->xpath()->query('//xref[not(@id) or @id=""]') as $xref) {
             /** @var DOMElement $xref */
-            $id = $this->nextFreeId('xref', $used, $next);
+            do {
+                $id = 'xref-' . bin2hex(random_bytes(4));
+            } while (isset($used[$id]));
             $used[$id] = true;
             $xref->setAttribute('id', $id);
         }
