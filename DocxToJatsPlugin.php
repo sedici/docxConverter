@@ -146,13 +146,18 @@ class DocxToJatsPlugin extends GenericPlugin
      */
     public static function getConversionLanguages(Context $context): array
     {
+        $toLang = fn ($locale) => strtolower(explode('_', str_replace('-', '_', (string) $locale))[0]);
         $languages = [];
         foreach ($context->getSupportedSubmissionLocaleNames() as $locale => $name) {
-            $lang = strtolower(explode('_', str_replace('-', '_', (string) $locale))[0]);
+            $lang = $toLang($locale);
             if ($lang !== '' && !isset($languages[$lang])) {
                 $languages[$lang] = ['lang' => $lang, 'locale' => $locale, 'name' => $name];
             }
         }
+        // Submission files have no locale in OJS 3.5, so the action can not tell the language of the
+        // DOCX: offer the journal's default submission language first (the usual main article language)
+        $defaultLang = $toLang($context->getData('supportedDefaultSubmissionLocale') ?: $context->getPrimaryLocale());
+        uksort($languages, fn ($a, $b) => ($b === $defaultLang) <=> ($a === $defaultLang));
         return array_values($languages);
     }
 
