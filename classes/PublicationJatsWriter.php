@@ -63,6 +63,19 @@ class PublicationJatsWriter
     }
 
     /**
+     * Two-letter language of the main article of a JATS (<article xml:lang>), '' when absent or unreadable.
+     */
+    public static function mainLangOf(string $jatsXml): string
+    {
+        try {
+            $doc = static::loadXml($jatsXml);
+        } catch (\Throwable $e) {
+            return '';
+        }
+        return static::localeToLang($doc->documentElement->getAttributeNS(self::XML_NS, 'lang'));
+    }
+
+    /**
      * Parse an XML string without loading the DTD nor accessing the network.
      *
      * @throws Exception

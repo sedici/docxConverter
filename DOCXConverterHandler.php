@@ -88,8 +88,27 @@ class DOCXConverterHandler extends Handler
             return new JSONMessage(false, __('plugins.generic.docxToJats.error.publicationLocked'));
         }
 
+        /** @var \PKP\submission\GenreDAO $genreDao */
+        $genreDao = DAORegistry::getDAO('GenreDAO');
+        $genres = $genreDao->getEnabledByContextId($context->getId())->toArray();
+        $jatsFile = Repo::jats()->getJatsFile($publication->getId(), $submissionId, $genres);
+        $hasJats = !$jatsFile->isDefaultContent && $jatsFile->submissionFile;
+
+        if ($hasJats && !is_string($jatsFile->jatsContent)) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidJats'));
+        }
+
+        // Main language: the one written in the existing JATS (<article xml:lang>), so that changing the
+        // submission language after converting does not swap the main article and the translations.
+        // Without a JATS (or without xml:lang) it is the language of the publication.
         $mainLocale = $publication->getData('locale') ?: $submission->getData('locale');
         $mainLang = PublicationJatsWriter::localeToLang((string) $mainLocale);
+        $jatsLang = $hasJats ? PublicationJatsWriter::mainLangOf($jatsFile->jatsContent) : '';
+        if ($jatsLang !== '' && $jatsLang !== $mainLang) {
+            $mainLang = $jatsLang;
+            $mainLocale = $this->getLocaleForLang($jatsLang, $publication, $context) ?: $mainLocale;
+        }
+
         $lang = strtolower(trim((string) $request->getUserVar('lang')));
         if ($lang !== '' && !preg_match('/^[a-z]{2}$/', $lang)) {
             return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidLanguage'));
@@ -102,15 +121,6 @@ class DOCXConverterHandler extends Handler
         }
         $languageName = $this->getLanguageName($locale, $context);
 
-        /** @var \PKP\submission\GenreDAO $genreDao */
-        $genreDao = DAORegistry::getDAO('GenreDAO');
-        $genres = $genreDao->getEnabledByContextId($context->getId())->toArray();
-        $jatsFile = Repo::jats()->getJatsFile($publication->getId(), $submissionId, $genres);
-        $hasJats = !$jatsFile->isDefaultContent && $jatsFile->submissionFile;
-
-        if ($hasJats && !is_string($jatsFile->jatsContent)) {
-            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidJats'));
-        }
         try {
             $writer = new PublicationJatsWriter($hasJats ? $jatsFile->jatsContent : null, $mainLang);
         } catch (Throwable $e) {
