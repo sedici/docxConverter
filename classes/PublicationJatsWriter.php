@@ -149,6 +149,7 @@ class PublicationJatsWriter
             }
             $this->ensureXlinkNamespace();
             $this->imageNames = $this->collectImageNames($this->xpath()->query('/article/body | /article/back'), null);
+            $this->ensureXrefIds();
             return;
         }
 
@@ -194,6 +195,7 @@ class PublicationJatsWriter
         $this->imageNames = $this->collectImageNames($fragment, null);
 
         $this->repairTranslationCitations($oldRefs);
+        $this->ensureXrefIds();
     }
 
     /**
@@ -277,6 +279,26 @@ class PublicationJatsWriter
         $anchor = $frontStub->nextSibling;
         foreach ($fragment as $node) {
             $subArticle->insertBefore($node, $anchor);
+        }
+        $this->ensureXrefIds();
+    }
+
+    /**
+     * Give an @id to every <xref> that has none (docx2jats creates them without it).
+     *
+     * JATSParser's citation table and the custom citations of the HTML are keyed by the
+     * xref @id: without it every citation shares the empty key. Existing ids are kept, so
+     * the ids stay stable when a part is converted again.
+     */
+    protected function ensureXrefIds(): void
+    {
+        $used = $this->collectIds();
+        $next = [];
+        foreach ($this->xpath()->query('//xref[not(@id) or @id=""]') as $xref) {
+            /** @var DOMElement $xref */
+            $id = $this->nextFreeId('xref', $used, $next);
+            $used[$id] = true;
+            $xref->setAttribute('id', $id);
         }
     }
 
