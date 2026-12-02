@@ -121,17 +121,57 @@
 		});
 	}
 
+	/**
+	 * Ask for confirmation with the OJS dialog (same component as the core confirmations).
+	 * Resolves true when the user accepts, false when the dialog is cancelled or closed.
+	 */
+	function confirmDialog(options) {
+		var useModal = pkp.modules && pkp.modules.useModal && pkp.modules.useModal.useModal;
+		if (!useModal) {
+			return Promise.resolve(window.confirm(options.message));
+		}
+		return new Promise(function (resolve) {
+			var answered = false;
+			function answer(value, close) {
+				answered = true;
+				close();
+				resolve(value);
+			}
+			useModal().openDialog({
+				name: options.name,
+				title: options.title,
+				message: options.message,
+				modalStyle: options.modalStyle || 'primary',
+				actions: [
+					{label: options.okLabel, isPrimary: true, callback: function (close) { answer(true, close); }},
+					{label: options.cancelLabel, isWarnable: true, callback: function (close) { answer(false, close); }}
+				],
+				// Closed with the X, Esc or a click outside the dialog
+				close: function () {
+					if (!answered) {
+						resolve(false);
+					}
+				}
+			});
+		});
+	}
+
 	function convert(file, stageId, lang) {
 		return post(file, stageId, lang, false)
 			.then(function (result) {
 				// The part already exists in the JATS: replace it only if the user confirms
-				if (result.confirm) {
-					if (!window.confirm(result.message)) {
-						return null;
-					}
-					return post(file, stageId, lang, true);
+				if (!result.confirm) {
+					return result;
 				}
-				return result;
+				return confirmDialog({
+					name: 'docxConverterReplace',
+					title: cfg.i18n.replaceTitle,
+					message: result.message,
+					okLabel: cfg.i18n.replaceButton,
+					cancelLabel: cfg.i18n.cancel
+				}).then(function (accepted) {
+					return accepted ? post(file, stageId, lang, true) : null;
+				});
 			})
 			.then(function (result) {
 				if (result) {

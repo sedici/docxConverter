@@ -41,6 +41,12 @@ msgstr "The publication already has a JATS file. The body and references of the 
 msgid "plugins.generic.docxToJats.confirm.replaceTranslation"
 msgstr "The JATS file of the publication already has the {$language} translation. That translation will be replaced; the main article and the other translations are kept. The previous version stays in the revision history of the JATS file. Continue?"
 
+msgid "plugins.generic.docxToJats.confirm.replaceTitle"
+msgstr "Replace JATS"
+
+msgid "plugins.generic.docxToJats.confirm.replaceButton"
+msgstr "Replace"
+
 msgid "plugins.generic.docxToJats.error.publicationLocked"
 msgstr "This version of the publication is published or scheduled and its JATS cannot be changed. Create a new version of the publication to convert the file."
 

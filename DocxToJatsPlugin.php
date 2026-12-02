@@ -123,6 +123,9 @@ class DocxToJatsPlugin extends GenericPlugin
                 'action' => __('plugins.generic.docxToJats.button.parseDocxLang', ['language' => '{language}']),
                 'success' => __('plugins.generic.docxToJats.notification.success', ['language' => '{language}']),
                 'error' => __('plugins.generic.docxToJats.notification.error'),
+                'replaceTitle' => __('plugins.generic.docxToJats.confirm.replaceTitle'),
+                'replaceButton' => __('plugins.generic.docxToJats.confirm.replaceButton'),
+                'cancel' => __('common.cancel'),
             ],
         ];
 
