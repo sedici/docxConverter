@@ -14,6 +14,7 @@ namespace APP\plugins\generic\docxConverter\classes;
 
 use APP\author\Author;
 use APP\core\Request;
+use APP\publication\Publication;
 use APP\submission\Submission;
 use DateTime;
 use docx2jats\DOCXArchive;
@@ -34,10 +35,14 @@ class DOCXConverterDocument extends Document
     }
 
     /**
-     * Sets the metadata of the document based on the provided submission and request.
+     * Sets the metadata of the document from the given publication of the submission.
+     *
+     * @param ?string $locale locale of the title, the publication's locale by default
      */
-    public function setDocumentMeta(Request $request, Submission $submission): void
+    public function setDocumentMeta(Request $request, Submission $submission, Publication $publication, ?string $locale = null): void
     {
+        $locale = $locale ?: ($publication->getData('locale') ?: $submission->getData('locale'));
+
         // Delete all nodes if exist
         while($this->front->hasChildNodes()) {
             $this->front->removeChild($this->front->firstChild);
@@ -50,15 +55,15 @@ class DOCXConverterDocument extends Document
         $titleGroup = $this->createElement("title-group");
         $articleMeta->appendChild($titleGroup);
 
-        $articleTitle = $this->createElement("article-title", htmlspecialchars($submission->getLocalizedTitle()));
+        $articleTitle = $this->createElement("article-title", htmlspecialchars($publication->getLocalizedTitle($locale)));
         $titleGroup->appendChild($articleTitle);
 
-        if ($submission->getLocalizedSubtitle()) {
-            $subtitle = $this->createElement("subtitle", htmlspecialchars($submission->getLocalizedSubtitle()));
+        $localizedSubtitle = $publication->getLocalizedSubTitle($locale);
+        if ($localizedSubtitle) {
+            $subtitle = $this->createElement("subtitle", htmlspecialchars($localizedSubtitle));
             $titleGroup->appendChild($subtitle);
         }
 
-        $publication = $submission->getCurrentPublication();
         $authors = $publication->getData('authors');
 
         if (!empty($authors)) {
@@ -97,7 +102,7 @@ class DOCXConverterDocument extends Document
                 $aff->setAttribute("id", "aff-" . ($key+1));
                 $articleMeta->appendChild($aff);
 
-                $institution = $this->createElement("institution", htmlspecialchars($author->getLocalizedAffiliation()));
+                $institution = $this->createElement("institution", htmlspecialchars($author->getLocalizedAffiliationNamesAsString()));
                 $aff->appendChild($institution);
 
                 $country = $this->createElement("country", htmlspecialchars($author->getCountryLocalized()));
@@ -110,7 +115,7 @@ class DOCXConverterDocument extends Document
 
         $dateReceived = $this->createElement("date");
         $dateReceived->setAttribute("date-type", "received");
-        $drf = new DateTime($submission->getDateSubmitted());
+        $drf = new DateTime($submission->getData('dateSubmitted'));
         $dateReceived->setAttribute("iso-8601-date", $drf->format("Y-m-d"));
         $history->appendChild($dateReceived);
 
@@ -121,10 +126,11 @@ class DOCXConverterDocument extends Document
         $yearReceived = $this->createElement("year", $drf->format("Y"));
         $dateReceived->appendChild($yearReceived);
 
-        if ($submission->getDatePublished()) {
+        $datePublishedValue = $publication->getData('datePublished');
+        if ($datePublishedValue) {
             $datePublished = $this->createElement("date");
             $datePublished->setAttribute("data-type", "published");
-            $dpf = new DateTime($submission->getDatePublished());
+            $dpf = new DateTime($datePublishedValue);
             $datePublished->setAttribute("iso-8601-date", $dpf->format("Y-m-d"));
             $history->appendChild($datePublished);
 

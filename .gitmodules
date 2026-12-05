@@ -1,4 +1,4 @@
 [submodule "docxToJats"]
     path = docxToJats
     url = https://github.com/sedici/docxToJats.git
-    branch = feature/openalex-integration
+    branch = migrate-to-3-5

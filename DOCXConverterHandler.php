@@ -12,20 +12,24 @@
 
 namespace APP\plugins\generic\docxConverter;
 
-use APP\core\Application;
 use APP\core\Request;
-use APP\core\Services;
 use APP\facades\Repo;
 use APP\handler\Handler;
 use APP\plugins\generic\docxConverter\classes\DOCXConverterDocument;
+use APP\plugins\generic\docxConverter\classes\DocxLanguageDetector;
+use APP\plugins\generic\docxConverter\classes\PublicationJatsWriter;
+use APP\publication\Publication;
 use APP\submission\Submission;
-use DAORegistry;
 use docx2jats\DOCXArchive;
+use PKP\context\Context;
 use PKP\core\JSONMessage;
+use PKP\db\DAORegistry;
+use PKP\facades\Locale;
 use PKP\file\PrivateFileManager;
 use PKP\security\authorization\WorkflowStageAccessPolicy;
 use PKP\security\Role;
 use PKP\submissionFile\SubmissionFile;
+use Throwable;
 
 class DOCXConverterHandler extends Handler
 {
@@ -34,12 +38,12 @@ class DOCXConverterHandler extends Handler
      */
     var $_isBackendPage = true;
 
-    function __construct()
+    public function __construct(protected ?DocxToJatsPlugin $plugin = null)
     {
         parent::__construct();
         $this->addRoleAssignment(
             [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_ASSISTANT],
-            ['parse']
+            ['parse', 'detectLanguages']
         );
     }
 
@@ -53,116 +57,214 @@ class DOCXConverterHandler extends Handler
     }
 
     /**
-     * Parses a submission file, converts it to JATS XML, attaches supplementary files, and creates a new submission file record.
+     * Language of the text of DOCX files of the submission, to offer only the conversion in that language.
+     *
+     * Request: submissionId, stageId and submissionFileIds (comma separated). Response: {fileId: lang},
+     * where lang is a two-letter code among the submission languages of the journal, or null when the
+     * language could not be told (the conversion is then offered in every language).
+     */
+    public function detectLanguages(array $args, Request $request): JSONMessage
+    {
+        $submissionId = (int)$request->getUserVar('submissionId');
+        $fileIds = array_slice(array_unique(array_filter(array_map(
+            'intval',
+            explode(',', (string)$request->getUserVar('submissionFileIds'))
+        ))), 0, 50);
+
+        $languages = array_column(DocxToJatsPlugin::getConversionLanguages($request->getContext()), 'lang');
+        $basePath = (new PrivateFileManager())->getBasePath();
+        $result = [];
+        foreach ($fileIds as $fileId) {
+            $submissionFile = Repo::submissionFile()->get($fileId, $submissionId);
+            if (!$submissionFile || !in_array($submissionFile->getData('mimetype'), DocxToJatsPlugin::getSupportedMimetypes())) {
+                continue;
+            }
+            $result[$fileId] = DocxLanguageDetector::detect($basePath . '/' . $submissionFile->getData('path'), $languages)['lang'];
+        }
+        // Keyed by file id (never 0): encoded as a JSON object
+        return new JSONMessage(true, $result);
+    }
+
+    /**
+     * Convert a DOCX file of the submission and save the result in the JATS of the
+     * working publication: as the main article (lang empty or equal to the
+     * publication's language) or as the translation sub-article of `lang`.
+     *
+     * Replacing an existing part requires `confirmReplace=1`; without it, the
+     * response asks for confirmation before converting.
      */
     public function parse(array $args, Request $request): JSONMessage
     {
-        $submissionFileId = (int)$request->getUserVar('submissionFileId');
-        $submissionFile = Repo::submissionFile()->get($submissionFileId);
-
-        $fileManager = new PrivateFileManager();
-        $filePath = $fileManager->getBasePath() . '/' . $submissionFile->getData('path');
-
-        $docxArchive = new DOCXArchive($filePath);
-        $jatsXML = new DOCXConverterDocument($docxArchive);
-
-        $submissionId = $submissionFile->getData('submissionId');
-        $submission = Repo::submission()->get($submissionId);
-        $jatsXML->setDocumentMeta($request, $submission);
-        $tmpfname = tempnam(sys_get_temp_dir(), 'docxConverter');
-        file_put_contents($tmpfname, $jatsXML->saveXML());
-        $genreId = $submissionFile->getData('genreId');
-
-        // Add new JATS XML file
-        $submissionDir = Repo::submissionFile()->getSubmissionDir($submission->getData('contextId'), $submissionId);
-        $newFileId = Services::get('file')->add(
-            $tmpfname,
-            $submissionDir . DIRECTORY_SEPARATOR . uniqid() . '.xml'
-        );
-
-        $newSubmissionFile = Repo::submissionFile()->newDataObject();
-        $newName = [];
-        foreach ($submissionFile->getData('name') as $localeKey => $name) {
-            $newName[$localeKey] = pathinfo($name)['filename'] . '.xml';
+        if (!$request->isPost() || !$request->checkCSRF()) {
+            return new JSONMessage(false, __('form.csrfInvalid'));
         }
 
-        $newSubmissionFile->setAllData(
-            [
-                'fileId' => $newFileId,
-                'assocType' => $submissionFile->getData('assocType'),
-                'assocId' => $submissionFile->getData('assocId'),
-                'fileStage' => $submissionFile->getData('fileStage'),
-                'mimetype' => 'application/xml',
-                'locale' => $submissionFile->getData('locale'),
-                'genreId' => $genreId,
-                'name' => $newName,
-                'submissionId' => $submissionId,
-            ]
-        );
+        $submissionId = (int)$request->getUserVar('submissionId');
+        $submissionFileId = (int)$request->getUserVar('submissionFileId');
+        $submissionFile = Repo::submissionFile()->get($submissionFileId, $submissionId);
+        if (!$submissionFile || !in_array($submissionFile->getData('mimetype'), DocxToJatsPlugin::getSupportedMimetypes())) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidFile'));
+        }
 
-        Repo::submissionFile()->add($newSubmissionFile, $request);
+        $submission = Repo::submission()->get($submissionId);
+        $context = $request->getContext();
+        $publication = $submission?->getLatestPublication();
+        if (!$publication || !$context || (int) $submission->getData('contextId') !== (int) $context->getId()) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidFile'));
+        }
 
-        unlink($tmpfname);
+        // Published or scheduled versions are read only: a new version must be created
+        if (in_array($publication->getData('status'), [Submission::STATUS_PUBLISHED, Submission::STATUS_SCHEDULED])) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.publicationLocked'));
+        }
 
-        $mediaData = $docxArchive->getMediaFilesContent();
+        /** @var \PKP\submission\GenreDAO $genreDao */
+        $genreDao = DAORegistry::getDAO('GenreDAO');
+        $genres = $genreDao->getEnabledByContextId($context->getId())->toArray();
+        $jatsFile = Repo::jats()->getJatsFile($publication->getId(), $submissionId, $genres);
+        $hasJats = !$jatsFile->isDefaultContent && $jatsFile->submissionFile;
 
-        if (!empty($mediaData)) {
-            foreach ($mediaData as $originalName => $singleData) {
-                $this->attachSupplementaryFile($request, $submission, $newSubmissionFile, $fileManager, $originalName, $singleData);
+        if ($hasJats && !is_string($jatsFile->jatsContent)) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidJats'));
+        }
+
+        // Main language: the one written in the existing JATS (<article xml:lang>), so that changing the
+        // submission language after converting does not swap the main article and the translations.
+        // Without a JATS (or without xml:lang) it is the language of the publication.
+        $mainLocale = $publication->getData('locale') ?: $submission->getData('locale');
+        $mainLang = PublicationJatsWriter::localeToLang((string) $mainLocale);
+        $jatsLang = $hasJats ? PublicationJatsWriter::mainLangOf($jatsFile->jatsContent) : '';
+        if ($jatsLang !== '' && $jatsLang !== $mainLang) {
+            $mainLang = $jatsLang;
+            $mainLocale = $this->getLocaleForLang($jatsLang, $publication, $context) ?: $mainLocale;
+        }
+
+        $lang = strtolower(trim((string) $request->getUserVar('lang')));
+        if ($lang !== '' && !preg_match('/^[a-z]{2}$/', $lang)) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidLanguage'));
+        }
+        $isMain = $lang === '' || $lang === $mainLang;
+        $lang = $isMain ? $mainLang : $lang;
+        $locale = $isMain ? $mainLocale : $this->getLocaleForLang($lang, $publication, $context);
+        if (!$locale) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidLanguage'));
+        }
+        $languageName = $this->getLanguageName($locale, $context);
+
+        try {
+            $writer = new PublicationJatsWriter($hasJats ? $jatsFile->jatsContent : null, $mainLang);
+        } catch (Throwable $e) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.invalidJats'));
+        }
+
+        if (!$isMain && !$hasJats) {
+            return new JSONMessage(false, __('plugins.generic.docxToJats.error.mainJatsRequired', [
+                'language' => $this->getLanguageName($mainLocale, $context),
+            ]));
+        }
+
+        $partExists = $isMain ? $hasJats : $writer->hasTranslation($lang);
+        if ($partExists && !$request->getUserVar('confirmReplace')) {
+            return new JSONMessage(true, [
+                'confirm' => true,
+                'message' => __(
+                    $isMain ? 'plugins.generic.docxToJats.confirm.replaceMain' : 'plugins.generic.docxToJats.confirm.replaceTranslation',
+                    ['language' => $languageName]
+                ),
+            ]);
+        }
+
+        try {
+            $fileManager = new PrivateFileManager();
+            $docxArchive = new DOCXArchive($fileManager->getBasePath() . '/' . $submissionFile->getData('path'));
+            $converted = new DOCXConverterDocument($docxArchive);
+            $converted->setDocumentMeta($request, $submission, $publication, $mainLocale);
+
+            if ($isMain) {
+                $writer->replaceMain($converted);
+            } else {
+                $title = trim(htmlspecialchars_decode(strip_tags((string) $publication->getData('title', $locale))));
+                $writer->upsertTranslation($converted, $lang, $title !== '' ? $title : null);
             }
+
+            $jatsSubmissionFile = $this->saveJats($writer, $jatsFile->submissionFile, $submissionFile, $submission, $publication->getId());
+            $writer->syncImages($jatsSubmissionFile, $submission, $context, $docxArchive->getMediaFilesContent());
+        } catch (Throwable $e) {
+            error_log('docxConverter: ' . $e);
+            return new JSONMessage(false, __('plugins.generic.docxToJats.notification.error'));
         }
 
         return new JSONMessage(true, [
             'submissionId' => $submissionId,
-            'fileId' => $newSubmissionFile->getData('fileId'),
-            'fileStage' => $newSubmissionFile->getData('fileStage')
+            'publicationId' => $publication->getId(),
+            'submissionFileId' => $jatsSubmissionFile->getId(),
+            'lang' => $lang,
+            'isMain' => $isMain,
+            'created' => !$hasJats,
+            'message' => __('plugins.generic.docxToJats.notification.success', ['language' => $languageName]),
         ]);
     }
 
     /**
-     * Attaches a supplementary file to an existing submission by processing the provided file data.
+     * Save the XML as the publication's JATS: create the file if there is none,
+     * otherwise upload a new revision of the same submission file.
      */
-    private function attachSupplementaryFile(Request $request, Submission $submission, SubmissionFile $newSubmissionFile, PrivateFileManager $fileManager, string $originalName, string $singleData): void
+    protected function saveJats(PublicationJatsWriter $writer, ?SubmissionFile $jatsSubmissionFile, SubmissionFile $docxFile, Submission $submission, int $publicationId): SubmissionFile
     {
-        $tmpfnameSuppl = tempnam(sys_get_temp_dir(), 'docxConverter');
-        file_put_contents($tmpfnameSuppl, $singleData);
-        $mimeType = mime_content_type($tmpfnameSuppl);
+        $tmpFile = tempnam(sys_get_temp_dir(), 'docxConverter');
+        file_put_contents($tmpFile, $writer->saveXML());
 
-        // Determine genre
-        $genreDao = DAORegistry::getDAO('GenreDAO');
-        $genres = $genreDao->getByDependenceAndContextId(true, $request->getContext()->getId());
-        $supplGenreId = null;
-        while ($genre = $genres->next()) {
-            if (($mimeType == "image/png" || $mimeType == "image/jpeg") && $genre->getKey() == "IMAGE") {
-                $supplGenreId = $genre->getId();
+        try {
+            if ($jatsSubmissionFile) {
+                // Keep the submission file (id, dependent files, revisions history)
+                $submissionDir = Repo::submissionFile()->getSubmissionDir($submission->getData('contextId'), $submission->getId());
+                $fileId = app()->get('file')->add($tmpFile, $submissionDir . '/' . uniqid() . '.xml');
+                Repo::submissionFile()->edit($jatsSubmissionFile, ['fileId' => $fileId]);
+                return Repo::submissionFile()->get($jatsSubmissionFile->getId());
+            }
+
+            $name = pathinfo((string) $docxFile->getLocalizedData('name'), PATHINFO_FILENAME);
+            $jatsFile = Repo::jats()->addJatsFile(
+                $tmpFile,
+                ($name !== '' ? $name : 'jats-' . $publicationId) . '.xml',
+                $publicationId,
+                $submission->getId(),
+                SubmissionFile::SUBMISSION_FILE_JATS,
+                ['genreId' => $docxFile->getData('genreId')]
+            );
+            if (!$jatsFile->submissionFile) {
+                throw new \Exception('The JATS file could not be created');
+            }
+            return $jatsFile->submissionFile;
+        } finally {
+            if (file_exists($tmpFile)) {
+                unlink($tmpFile);
             }
         }
+    }
 
-        if (!$supplGenreId) {
-            unlink($tmpfnameSuppl);
-            return;
-        }
-
-        $submissionDir = Repo::submissionFile()->getSubmissionDir($submission->getData('contextId'), $submission->getId());
-        $newFileId = Services::get('file')->add(
-            $tmpfnameSuppl,
-            $submissionDir . '/' . uniqid() . '.' . $fileManager->parseFileExtension($originalName)
+    /**
+     * First locale of the publication or the context whose language is $lang.
+     */
+    protected function getLocaleForLang(string $lang, Publication $publication, Context $context): ?string
+    {
+        $locales = array_merge(
+            [(string) $publication->getData('locale')],
+            array_keys(array_filter((array) $publication->getData('title'))),
+            (array) $context->getSupportedSubmissionLocales()
         );
+        foreach ($locales as $locale) {
+            if ($locale !== '' && PublicationJatsWriter::localeToLang($locale) === $lang) {
+                return $locale;
+            }
+        }
+        return null;
+    }
 
-        // Set file
-        $newSupplementaryFile = Repo::submissionFile()->newDataObject();
-        $newSupplementaryFile->setAllData([
-            'fileId' => $newFileId,
-            'assocId' => $newSubmissionFile->getId(),
-            'assocType' => Application::ASSOC_TYPE_SUBMISSION_FILE,
-            'fileStage' => SubmissionFile::SUBMISSION_FILE_DEPENDENT,
-            'submissionId' => $submission->getId(),
-            'genreId' => $supplGenreId,
-            'name' => array_fill_keys(array_keys($newSubmissionFile->getData('name')), basename($originalName))
-        ]);
-
-        Repo::submissionFile()->add($newSupplementaryFile, $request);
-        unlink($tmpfnameSuppl);
+    protected function getLanguageName(string $locale, Context $context): string
+    {
+        $names = $context->getSupportedSubmissionLocaleNames();
+        return $names[$locale] ?? Locale::getSubmissionLocaleDisplayNames([$locale])[$locale] ?? $locale;
     }
 }
 
