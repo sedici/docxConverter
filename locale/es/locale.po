@@ -24,7 +24,7 @@ msgid "grid.action.parse"
 msgstr "Convertir este archivo a JATS XML"
 
 msgid "plugins.generic.docxToJats.notification.success"
-msgstr "Conversión guardada ({$language}). El resultado está en la pestaña JATS de la publicación."
+msgstr "Conversión guardada ({$language}). El resultado está en la pestaña XML JATS de la publicación."
 
 msgid "plugins.generic.docxToJats.notification.error"
 msgstr "No se pudo convertir el archivo a JATS XML."
@@ -57,4 +57,4 @@ msgid "plugins.generic.docxToJats.error.mainJatsRequired"
 msgstr "La publicación todavía no tiene JATS. Primero convierta el documento en el idioma principal ({$language}) y después las traducciones."
 
 msgid "plugins.generic.docxToJats.error.invalidJats"
-msgstr "No se pudo leer el JATS actual de la publicación (no es un XML <article> válido). Corríjalo o elimínelo desde la pestaña JATS antes de convertir."
+msgstr "No se pudo leer el JATS actual de la publicación (no es un XML <article> válido). Corríjalo o elimínelo desde la pestaña XML JATS antes de convertir."
