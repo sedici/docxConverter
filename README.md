@@ -1,8 +1,8 @@
 # DOCX to JATS XML Converter Plugin (`docxConverter`)
 
-Plugin genérico para **Open Journal Systems (OJS 3.4+)** que convierte artículos científicos en formato **DOCX** (generados con Microsoft Word, LibreOffice Writer o Google Docs) a **JATS XML**, dejando el manuscrito estructurado y listo para su edición en **Texture** y su publicación multiformato (HTML, PDF, EPUB) mediante **JatsParser**.
+Plugin genérico para **Open Journal Systems (OJS 3.3+)** que convierte artículos científicos en formato **DOCX** (generados con Microsoft Word, LibreOffice Writer o Google Docs) a **JATS XML**, dejando el manuscrito estructurado correctamente.
 
-El conversor está escrito íntegramente en **PHP puro**, sin requerir servicios externos para la conversión estructural del documento, e incorpora un módulo extensible de parseo automático de referencias bibliográficas (**`citation-parser-ojs`**) con soporte nativo para **APA 7** e **IEEE** y enriquecimiento opcional de metadatos vía **OpenAlex / ROR**.
+El conversor está escrito íntegramente en **PHP puro**, sin requerir servicios externos para la conversión estructural del documento, e incorpora un módulo extensible de parseo automático de referencias bibliográficas (**`citation-parser-ojs`**) con soporte nativo para **APA 7** e **IEEE** y enriquecimiento opcional de metadatos vía **OpenAlex**.
 
 ---
 
@@ -19,9 +19,8 @@ El conversor está escrito íntegramente en **PHP puro**, sin requerir servicios
 
 ## Funcionalidad y alcance
 
-A partir de un archivo `.docx`, `docxConverter` genera un documento XML conforme al estándar **JATS** combinando el contenido del manuscrito con los metadatos del envío cargados en OJS:
+A partir de un archivo `.docx`, `docxConverter` genera un documento XML conforme al estándar **JATS** que incluye lo siguiente:
 
-* **Metadatos del artículo (`<front>`):** título, autores, afiliaciones e información editorial recuperada automáticamente desde OJS.
 * **Cuerpo del artículo (`<body>`):**
   * Párrafos y texto enriquecido (**negrita**, *cursiva*, <sup>superíndice</sup>, <sub>subíndice</sub>, ~~tachado~~, enlaces externos).
   * Secciones y subsecciones anidadas a partir de estilos de título/encabezado (`Heading 1`, `Heading 2`, etc.).
@@ -30,7 +29,7 @@ A partir de un archivo `.docx`, `docxConverter` genera un documento XML conforme
   * Imágenes en formato **JPEG** y **PNG**.
 * **Referencias bibliográficas (`<back>` / `<ref-list>`):**
   * Detección automática de la sección de referencias y parseo de cada cita en texto plano hacia etiquetas JATS estructuradas (`<element-citation>` + `<mixed-citation>`), según el estilo configurado en la revista (**APA 7** o **IEEE**).
-  * Enriquecimiento opcional mediante la API de **OpenAlex** (completado de nombres completos de autores, ISSN, datos bibliográficos por DOI e identificadores **ROR** institucionales).
+  * Enriquecimiento mediante la API de **OpenAlex** (completado de nombres completos de autores, ISSN, datos bibliográficos por DOI e identificadores **ROR** institucionales).
 
 ---
 
@@ -70,7 +69,7 @@ Antes de convertir documentos, configurar qué norma bibliográfica utiliza la r
 3. El plugin procesará el documento y agregará el archivo `.xml` resultante en la misma grilla.
 
 > [!NOTE]
-> Para obtener mejores resultados en el cuerpo del artículo, se recomienda usar estilos nativos del procesador de textos (`Título 1`/`Heading 1`, listas nativas, tablas nativas e imágenes JPEG/PNG). Para las referencias, basta con listarlas en texto plano siguiendo la norma seleccionada (**APA 7** o **IEEE**).
+> Para obtener mejores resultados en el cuerpo del artículo, se recomienda usar estilos nativos del procesador de textos (`Título 1`/`Heading 1`, listas nativas, tablas nativas e imágenes JPEG/PNG). Para procesar las referencias bibliográficas, usar el estilo `Bibliography`.
 
 ---
 
