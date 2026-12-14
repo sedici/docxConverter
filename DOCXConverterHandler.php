@@ -299,7 +299,10 @@ class DOCXConverterHandler extends Handler
     protected function getLanguageName(string $locale, Context $context): string
     {
         $names = $context->getSupportedSubmissionLocaleNames();
-        return $names[$locale] ?? Locale::getSubmissionLocaleDisplayNames([$locale])[$locale] ?? $locale;
+        return DocxToJatsPlugin::getLanguageName(
+            $locale,
+            $names[$locale] ?? Locale::getSubmissionLocaleDisplayNames([$locale])[$locale] ?? $locale
+        );
     }
 }
 
