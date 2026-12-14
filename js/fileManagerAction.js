@@ -176,6 +176,10 @@
 			.then(function (result) {
 				if (result) {
 					notify(result.message || cfg.i18n.success.replace('{language}', languageName(lang)), 'success');
+					// References the citation parser could not fully process (not written into the JATS)
+					(result.warnings || []).forEach(function (warning) {
+						notify(warning, 'warning');
+					});
 				}
 			})
 			.catch(function (error) {

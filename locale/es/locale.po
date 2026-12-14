@@ -58,3 +58,12 @@ msgstr "La publicación todavía no tiene JATS. Primero convierta el documento e
 
 msgid "plugins.generic.docxToJats.error.invalidJats"
 msgstr "No se pudo leer el JATS actual de la publicación (no es un XML <article> válido). Corríjalo o elimínelo desde la pestaña XML JATS antes de convertir."
+
+msgid "plugins.generic.docxToJats.references.doiNotFound"
+msgstr "Referencias con un DOI que no figura en OpenAlex: {$numbers}. Se estructuraron a partir de su texto; verifique que el DOI sea correcto."
+
+msgid "plugins.generic.docxToJats.references.authors"
+msgstr "Referencias cuyos autores no coinciden con los que OpenAlex registra para su DOI: {$numbers}. Se estructuraron a partir de su texto; verifique los autores y el DOI."
+
+msgid "plugins.generic.docxToJats.references.unparsed"
+msgstr "Referencias que no se pudieron estructurar (no se reconoció el título, los autores o la fecha): {$numbers}. Quedan solo como texto; puede completarlas en Texture."

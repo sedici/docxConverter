@@ -44,6 +44,8 @@ The result is saved as the **JATS XML of the publication** (the **JATS XML** tab
 * If the part (main article or that translation) already exists, the plugin asks for confirmation before replacing it. The JATS file is never deleted and created again: a new revision of the same file is uploaded, so the previous version stays in its revision history.
 * Images are added as dependent files of the JATS file. Images of a translation are prefixed with the language (`en-image1.png`). Images that no `<graphic>` uses any more are removed; other dependent files are kept.
 * Published or scheduled versions cannot be changed: create a new version of the publication first.
+* References in plain text are structured by the citation parser, which checks their DOI in OpenAlex. The diagnostics are never written into the JATS: if OpenAlex does not know the DOI, or its authors do not match, the reference keeps the structure parsed from its text, and references that could not be parsed are kept as text only. Both cases are reported after the conversion with the number of each reference in the list.
+* The references heading of the DOCX (`Referencias`, `References`, `Bibliografía`...) becomes the `<title>` of the `ref-list` instead of an empty section of the body.
 
 The plugin does not fill in the article metadata of an existing JATS file: that is left to the JATS metadata plugin (enricher), which updates `front` and the `front-stub` of the translations whenever the JATS file is created or replaced.
 
