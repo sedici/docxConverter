@@ -67,3 +67,15 @@ msgstr "References whose authors do not match the ones OpenAlex has for their DO
 
 msgid "plugins.generic.docxToJats.references.unparsed"
 msgstr "References that could not be structured (the title, the authors or the date were not recognized): {$numbers}. They are kept as plain text; you can complete them in Texture."
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Style of the references"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Style of the references typed as text in the articles of the journal. It is used to split them into fields (authors, title, year...). Citations made with Zotero, Mendeley or Word do not depend on it."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (7th edition)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"

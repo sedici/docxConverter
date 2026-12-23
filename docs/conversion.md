@@ -26,7 +26,7 @@ The conversion is saved after the `back` of the main article as `<sub-article ar
 
 ## References
 
-References in plain text are structured by [citation-parser-ojs](https://github.com/sedici/citation-parser-ojs), which looks up their DOI in OpenAlex.
+References in plain text are structured by [citation-parser-ojs](https://github.com/sedici/citation-parser-ojs), in the style chosen in the settings of the plugin (APA 7 or IEEE). It looks up their DOI in OpenAlex.
 
 - If OpenAlex does not know the DOI, or its authors do not match, the reference keeps the data taken from its text.
 - References that cannot be parsed are kept as text.

@@ -177,7 +177,8 @@ class DOCXConverterHandler extends Handler
         try {
             $fileManager = new PrivateFileManager();
             $docxArchive = new DOCXArchive($fileManager->getBasePath() . '/' . $submissionFile->getData('path'));
-            $converted = new DOCXConverterDocument($docxArchive);
+            $citationStyle = $this->plugin?->getSetting($context->getId(), 'citationStyle') ?: 'apa';
+            $converted = new DOCXConverterDocument($docxArchive, $citationStyle);
             $converted->setDocumentMeta($request, $submission, $publication, $mainLocale);
 
             if ($isMain) {

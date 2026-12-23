@@ -31,3 +31,15 @@ msgstr "Não foi possível converter o arquivo para JATS XML."
 
 msgid "plugins.generic.docxToJats.error.invalidFile"
 msgstr "O arquivo selecionado não é um arquivo DOCX desta submissão."
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Estilo das referências"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Estilo das referências escritas como texto nos artigos da revista. É usado para separá-las em campos (autoria, título, ano...). As citações feitas com Zotero, Mendeley ou Word não dependem desta opção."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (7.ª edição)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"

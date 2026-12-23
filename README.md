@@ -28,7 +28,7 @@ git clone --recurse-submodules -b migrate-to-3-5 https://github.com/sedici/docxC
 php lib/pkp/tools/installPluginVersion.php plugins/generic/docxConverter/version.xml
 ```
 
-Then enable **DOCX to JATS XML Converter Plugin** in *Settings > Website > Plugins*. It has no settings.
+Then enable **DOCX to JATS XML Converter Plugin** in *Settings > Website > Plugins*. In its *Settings*, choose the style of the references of the journal: APA 7 (by default) or IEEE.
 
 ## Usage
 
@@ -51,7 +51,7 @@ Converting a file in another language adds it as a translation (`<sub-article>`)
 | Equations | Word equations, converted to TeX |
 | Footnotes and endnotes | Listed together at the end of the article |
 | Block quotes and epigraphs | Recognized by paragraph style |
-| References | Paragraphs with the *Bibliography* style, in APA 7; citations made with Zotero, Mendeley or Word |
+| References | Paragraphs with the *Bibliography* style, in APA 7 or IEEE; citations made with Zotero, Mendeley or Word |
 | Tracked changes | Converted as if they were accepted |
 
 How each element has to be formatted in the word processor is explained in [docs/preparing-docx.md](docs/preparing-docx.md).
@@ -62,7 +62,7 @@ How each element has to be formatted in the word processor is explained in [docs
 - Charts and diagrams are not converted. Insert them as images.
 - The page number and the prefix of a citation ("see", "p. 15") are not kept, only its link to the reference.
 - Citations typed by hand stay as text. Link them in Texture.
-- Only plain-text references in APA 7 are split into fields. Other styles may be kept as text.
+- Only plain-text references in the style chosen in the settings (APA 7 or IEEE) are split into fields. Those in other styles may be kept as text. See [docs/citation-styles.md](docs/citation-styles.md).
 
 ## Part of SUMARC
 
