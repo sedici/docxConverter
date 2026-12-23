@@ -1,4 +1,4 @@
 [submodule "docxToJats"]
     path = docxToJats
     url = https://github.com/sedici/docxToJats.git
-    branch = dev-3_5
+	branch = dev
