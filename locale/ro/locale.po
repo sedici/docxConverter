@@ -22,3 +22,24 @@ msgstr "Conversia în JATS XML"
 
 msgid "grid.action.parse"
 msgstr "Conversia acestui fișier în JATS XML"
+
+msgid "plugins.generic.docxToJats.notification.success"
+msgstr "Fișierul a fost convertit în JATS XML."
+
+msgid "plugins.generic.docxToJats.notification.error"
+msgstr "Fișierul nu a putut fi convertit în JATS XML."
+
+msgid "plugins.generic.docxToJats.error.invalidFile"
+msgstr "Fișierul selectat nu este un fișier DOCX al acestei trimiteri."
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Stilul referințelor"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Stilul referințelor scrise ca text în articolele revistei. Este folosit pentru a le împărți în câmpuri (autori, titlu, an...). Citările făcute cu Zotero, Mendeley sau Word nu depind de această opțiune."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (ediția a 7-a)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"

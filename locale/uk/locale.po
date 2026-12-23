@@ -22,3 +22,24 @@ msgstr "Конвертувати в JATS XML"
 
 msgid "grid.action.parse"
 msgstr "Конвертувати цей файл в JATS XML"
+
+msgid "plugins.generic.docxToJats.notification.success"
+msgstr "Файл перетворено на JATS XML."
+
+msgid "plugins.generic.docxToJats.notification.error"
+msgstr "Не вдалося перетворити файл на JATS XML."
+
+msgid "plugins.generic.docxToJats.error.invalidFile"
+msgstr "Вибраний файл не є файлом DOCX цього подання."
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Стиль посилань"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Стиль посилань, записаних як текст у статтях журналу. Використовується, щоб розділити їх на поля (автори, назва, рік...). Цитати, створені в Zotero, Mendeley або Word, від нього не залежать."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (7-ме видання)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"

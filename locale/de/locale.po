@@ -22,3 +22,24 @@ msgstr "In JATS XML konvertieren"
 
 msgid "grid.action.parse"
 msgstr "Diese Datei in JATS XML konvertieren"
+
+msgid "plugins.generic.docxToJats.notification.success"
+msgstr "Die Datei wurde in JATS XML umgewandelt."
+
+msgid "plugins.generic.docxToJats.notification.error"
+msgstr "Die Datei konnte nicht in JATS XML umgewandelt werden."
+
+msgid "plugins.generic.docxToJats.error.invalidFile"
+msgstr "Die ausgewählte Datei ist keine DOCX-Datei dieser Einreichung."
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Stil der Literaturangaben"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Stil der als Text geschriebenen Literaturangaben in den Artikeln der Zeitschrift. Er wird verwendet, um sie in Felder (Autoren, Titel, Jahr...) aufzuteilen. Mit Zotero, Mendeley oder Word erstellte Zitate hängen nicht davon ab."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (7. Auflage)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"

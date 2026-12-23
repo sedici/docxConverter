@@ -22,3 +22,60 @@ msgstr "Convertir a JATS XML"
 
 msgid "grid.action.parse"
 msgstr "Convertir este archivo a JATS XML"
+
+msgid "plugins.generic.docxToJats.notification.success"
+msgstr "Conversión guardada ({$language}). El resultado está en la pestaña XML JATS de la publicación."
+
+msgid "plugins.generic.docxToJats.notification.error"
+msgstr "No se pudo convertir el archivo a JATS XML."
+
+msgid "plugins.generic.docxToJats.error.invalidFile"
+msgstr "El archivo seleccionado no es un DOCX de este envío."
+
+msgid "plugins.generic.docxToJats.button.parseDocxLang"
+msgstr "Convertir a JATS ({$language})"
+
+msgid "plugins.generic.docxToJats.confirm.replaceMain"
+msgstr "La publicación ya tiene un JATS. Se reemplazarán el cuerpo y las referencias del artículo principal ({$language}); los metadatos y las traducciones se conservan. La versión anterior queda en el historial de revisiones del archivo JATS. ¿Continuar?"
+
+msgid "plugins.generic.docxToJats.confirm.replaceTranslation"
+msgstr "El JATS de la publicación ya tiene la traducción en {$language}. Se reemplazará esa traducción; el artículo principal y las demás traducciones se conservan. La versión anterior queda en el historial de revisiones del archivo JATS. ¿Continuar?"
+
+msgid "plugins.generic.docxToJats.confirm.replaceTitle"
+msgstr "Reemplazar JATS"
+
+msgid "plugins.generic.docxToJats.confirm.replaceButton"
+msgstr "Reemplazar"
+
+msgid "plugins.generic.docxToJats.error.publicationLocked"
+msgstr "La versión de la publicación está publicada o programada y no se puede modificar su JATS. Cree una versión nueva de la publicación para convertir el archivo."
+
+msgid "plugins.generic.docxToJats.error.invalidLanguage"
+msgstr "El idioma elegido no corresponde a la publicación ni a la revista."
+
+msgid "plugins.generic.docxToJats.error.mainJatsRequired"
+msgstr "La publicación todavía no tiene JATS. Primero convierta el documento en el idioma principal ({$language}) y después las traducciones."
+
+msgid "plugins.generic.docxToJats.error.invalidJats"
+msgstr "No se pudo leer el JATS actual de la publicación (no es un XML <article> válido). Corríjalo o elimínelo desde la pestaña XML JATS antes de convertir."
+
+msgid "plugins.generic.docxToJats.references.doiNotFound"
+msgstr "Referencias con un DOI que no figura en OpenAlex: {$numbers}. Se estructuraron a partir de su texto; verifique que el DOI sea correcto."
+
+msgid "plugins.generic.docxToJats.references.authors"
+msgstr "Referencias cuyos autores no coinciden con los que OpenAlex registra para su DOI: {$numbers}. Se estructuraron a partir de su texto; verifique los autores y el DOI."
+
+msgid "plugins.generic.docxToJats.references.unparsed"
+msgstr "Referencias que no se pudieron estructurar (no se reconoció el título, los autores o la fecha): {$numbers}. Quedan solo como texto; puede completarlas en Texture."
+
+msgid "plugins.generic.docxToJats.settings.citationStyle"
+msgstr "Estilo de las referencias"
+
+msgid "plugins.generic.docxToJats.settings.citationStyleDescription"
+msgstr "Estilo de las referencias escritas como texto en los artículos de la revista. Se usa para separarlas en campos (autoría, título, año...). Las citas hechas con Zotero, Mendeley o Word no dependen de esta opción."
+
+msgid "plugins.generic.docxToJats.settings.style.apa"
+msgstr "APA (7.ª edición)"
+
+msgid "plugins.generic.docxToJats.settings.style.ieee"
+msgstr "IEEE"
