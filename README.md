@@ -8,7 +8,7 @@ This is the SEDICI fork of [Vitaliy-1/docxConverter](https://github.com/Vitaliy-
 
 | OJS | Branch |
 |---|---|
-| 3.5 | `migrate-to-3-5` |
+| 3.5 | `dev-3_5` |
 | 3.4 | `stable-3_4_0` |
 | 3.3 | `stable_3_3_0` |
 
@@ -24,7 +24,7 @@ The rest of this document describes the OJS 3.5 version.
 From the OJS root directory:
 
 ```bash
-git clone --recurse-submodules -b migrate-to-3-5 https://github.com/sedici/docxConverter.git plugins/generic/docxConverter
+git clone --recurse-submodules -b dev-3_5 https://github.com/sedici/docxConverter.git plugins/generic/docxConverter
 php lib/pkp/tools/installPluginVersion.php plugins/generic/docxConverter/version.xml
 ```
 
