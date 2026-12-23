@@ -26,9 +26,28 @@ Title, authors and affiliations written at the start of the document are convert
 
 Pending changes are converted as if they were accepted: inserted text is kept and deleted text is dropped. Review them before converting if some should be rejected.
 
-## Zotero and Mendeley
+## Citations
 
-Citations inserted in Microsoft Word with the Zotero or Mendeley plugin keep their structure. So do those of Mendeley in LibreOffice Writer when the document is exported with *Export with MS Word support*. Zotero citations from LibreOffice Writer and Google Docs are not included in the DOCX.
+Citations made with these tools are linked to their reference, which keeps its data (authors, title, year, DOI...):
+
+| Tool | Where | What to do |
+| --- | --- | --- |
+| Zotero | Word | Nothing else |
+| Zotero | LibreOffice Writer | In the Zotero *Document Preferences* choose to store the citations as *Bookmarks*, then save as DOCX. Bookmarks do not work in footnotes |
+| Mendeley Cite, Mendeley Desktop | Word | Nothing else |
+| Mendeley Desktop | LibreOffice Writer | *Export with MS Word support* |
+| Word | *References > Insert Citation* | Fill in the fields of each source. For a thesis choose *Report* and write "Thesis" in *Thesis type* |
+
+Do not turn the citations into plain text before sending the document (*Unlink Citations* in Zotero, *Convert to static text* in Word).
+
+A bibliography inserted with the same tool does not repeat the cited works. Its other entries are added as references.
+
+These citations stay as text:
+
+- Those typed by hand.
+- Those of Zotero in LibreOffice with the default *Reference Marks*, and those of the LibreOffice bibliography database: LibreOffice does not write their data in the DOCX.
+- Those of Zotero in Google Docs, unless the document is transferred to Word with *Switch word processors* in the Zotero preferences.
+- Those of Word whose source is not in the document.
 
 ## Google Docs and LibreOffice
 

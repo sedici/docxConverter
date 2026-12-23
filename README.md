@@ -51,7 +51,7 @@ Converting a file in another language adds it as a translation (`<sub-article>`)
 | Equations | Word equations, converted to TeX |
 | Footnotes and endnotes | Listed together at the end of the article |
 | Block quotes and epigraphs | Recognized by paragraph style |
-| References | Paragraphs with the *Bibliography* style, in APA 7; Zotero and Mendeley citations |
+| References | Paragraphs with the *Bibliography* style, in APA 7; citations made with Zotero, Mendeley or Word |
 | Tracked changes | Converted as if they were accepted |
 
 How each element has to be formatted in the word processor is explained in [docs/preparing-docx.md](docs/preparing-docx.md).
@@ -60,7 +60,8 @@ How each element has to be formatted in the word processor is explained in [docs
 
 - MathType equations are lost, without a warning. Rewrite them with the Word equation editor before converting.
 - Charts and diagrams are not converted. Insert them as images.
-- Citations made with Word's own reference manager are not supported.
+- The page number and the prefix of a citation ("see", "p. 15") are not kept, only its link to the reference.
+- Citations typed by hand stay as text. Link them in Texture.
 - Only plain-text references in APA 7 are split into fields. Other styles may be kept as text.
 
 ## Part of SUMARC
