@@ -15,6 +15,7 @@ namespace APP\plugins\generic\docxConverter;
 use APP\core\Application;
 use APP\template\TemplateManager;
 use PKP\context\Context;
+use PKP\facades\Locale;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
 use PKP\security\Role;
@@ -156,7 +157,7 @@ class DocxToJatsPlugin extends GenericPlugin
         foreach ($context->getSupportedSubmissionLocaleNames() as $locale => $name) {
             $lang = $toLang($locale);
             if ($lang !== '' && !isset($languages[$lang])) {
-                $languages[$lang] = ['lang' => $lang, 'locale' => $locale, 'name' => $name];
+                $languages[$lang] = ['lang' => $lang, 'locale' => $locale, 'name' => static::getLanguageName($locale, $name)];
             }
         }
         // Submission files have no locale in OJS 3.5, so the action can not tell the language of the
@@ -164,6 +165,20 @@ class DocxToJatsPlugin extends GenericPlugin
         $defaultLang = $toLang($context->getData('supportedDefaultSubmissionLocale') ?: $context->getPrimaryLocale());
         uksort($languages, fn ($a, $b) => ($b === $defaultLang) <=> ($a === $defaultLang));
         return array_values($languages);
+    }
+
+    /**
+     * Name of the language of a locale in the interface language, without the country: the
+     * conversion is by language ("portugués", not "portugués (Brasil)"). Language names are
+     * written as in the interface language, so in lowercase in Spanish and Portuguese.
+     */
+    public static function getLanguageName(string $locale, ?string $fallback = null): string
+    {
+        $name = class_exists(\Locale::class) ? \Locale::getDisplayLanguage($locale, Locale::getLocale()) : '';
+        if ($name === '' || $name === $locale || strcasecmp($name, explode('_', $locale)[0]) === 0) {
+            return $fallback ?? $locale;
+        }
+        return $name;
     }
 
     /**

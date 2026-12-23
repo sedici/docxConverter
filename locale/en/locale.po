@@ -24,7 +24,7 @@ msgid "grid.action.parse"
 msgstr "Convert this file to JATS XML"
 
 msgid "plugins.generic.docxToJats.notification.success"
-msgstr "Conversion saved ({$language}). The result is in the JATS tab of the publication."
+msgstr "Conversion saved ({$language}). The result is in the JATS XML tab of the publication."
 
 msgid "plugins.generic.docxToJats.notification.error"
 msgstr "The file could not be converted to JATS XML."
@@ -57,4 +57,13 @@ msgid "plugins.generic.docxToJats.error.mainJatsRequired"
 msgstr "The publication has no JATS file yet. Convert the document in the main language ({$language}) first, then the translations."
 
 msgid "plugins.generic.docxToJats.error.invalidJats"
-msgstr "The current JATS file of the publication could not be read (it is not a valid <article> XML). Fix or delete it from the JATS tab before converting."
+msgstr "The current JATS file of the publication could not be read (it is not a valid <article> XML). Fix or delete it from the JATS XML tab before converting."
+
+msgid "plugins.generic.docxToJats.references.doiNotFound"
+msgstr "References with a DOI that is not in OpenAlex: {$numbers}. They were structured from their text; check that the DOI is correct."
+
+msgid "plugins.generic.docxToJats.references.authors"
+msgstr "References whose authors do not match the ones OpenAlex has for their DOI: {$numbers}. They were structured from their text; check the authors and the DOI."
+
+msgid "plugins.generic.docxToJats.references.unparsed"
+msgstr "References that could not be structured (the title, the authors or the date were not recognized): {$numbers}. They are kept as plain text; you can complete them in Texture."

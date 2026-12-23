@@ -187,6 +187,8 @@ class DOCXConverterHandler extends Handler
                 $writer->upsertTranslation($converted, $lang, $title !== '' ? $title : null);
             }
 
+            $warnings = $this->describeReferenceNotices($converted->getReferenceNotices());
+
             $jatsSubmissionFile = $this->saveJats($writer, $jatsFile->submissionFile, $submissionFile, $submission, $publication->getId());
             $writer->syncImages($jatsSubmissionFile, $submission, $context, $docxArchive->getMediaFilesContent());
         } catch (Throwable $e) {
@@ -202,7 +204,40 @@ class DOCXConverterHandler extends Handler
             'isMain' => $isMain,
             'created' => !$hasJats,
             'message' => __('plugins.generic.docxToJats.notification.success', ['language' => $languageName]),
+            'warnings' => $warnings,
         ]);
+    }
+
+    /**
+     * Messages for the user about the references that the citation parser could not fully
+     * process. They are reported here and never written into the JATS.
+     *
+     * @param array $notices see \docx2jats\jats\Document::getReferenceNotices()
+     *
+     * @return string[]
+     */
+    protected function describeReferenceNotices(array $notices): array
+    {
+        $groups = ['doiNotFound' => [], 'authors' => [], 'unparsed' => []];
+        foreach ($notices as $notice) {
+            $number = (string) ($notice['position'] ?? $notice['id']);
+            $codes = array_column($notice['warnings'] ?? [], 'code');
+            if (($notice['errors'] ?? '') !== '') {
+                $groups['unparsed'][$number] = $number;
+            } elseif (in_array('doiNotFound', $codes, true)) {
+                $groups['doiNotFound'][$number] = $number;
+            } elseif (!empty($codes)) {
+                $groups['authors'][$number] = $number;
+            }
+        }
+
+        $messages = [];
+        foreach ($groups as $group => $numbers) {
+            if (!empty($numbers)) {
+                $messages[] = __('plugins.generic.docxToJats.references.' . $group, ['numbers' => implode(', ', $numbers)]);
+            }
+        }
+        return $messages;
     }
 
     /**
@@ -264,7 +299,10 @@ class DOCXConverterHandler extends Handler
     protected function getLanguageName(string $locale, Context $context): string
     {
         $names = $context->getSupportedSubmissionLocaleNames();
-        return $names[$locale] ?? Locale::getSubmissionLocaleDisplayNames([$locale])[$locale] ?? $locale;
+        return DocxToJatsPlugin::getLanguageName(
+            $locale,
+            $names[$locale] ?? Locale::getSubmissionLocaleDisplayNames([$locale])[$locale] ?? $locale
+        );
     }
 }
 
