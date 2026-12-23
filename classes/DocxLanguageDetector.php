@@ -131,7 +131,7 @@ class DocxLanguageDetector
             return [];
         }
 
-        $xml = preg_replace('#<w:instrText[^>]*>.*?</w:instrText>#s', ' ', $xml);
+        $xml = preg_replace('#<w:(instrText|delText|delInstrText)\b[^>]*>.*?</w:\1>#s', ' ', $xml);
         $xml = str_replace(['</w:p>', '<w:tab/>', '<w:br/>'], ' ', $xml);
         $text = mb_strtolower(html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8'), 'UTF-8');
         preg_match_all('/\p{L}+/u', $text, $matches);
